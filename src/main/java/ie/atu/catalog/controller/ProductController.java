@@ -6,7 +6,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-@RestController
+@RestController // this is a comment so I can request a pull request
 @RequestMapping("/products")
 public class ProductController {
     private final ProductService productService;
@@ -21,5 +21,10 @@ public class ProductController {
 @PostMapping
     public Product createProduct(@RequestBody Product product) {
         return productService.create(product);
+    }
+
+    @GetMapping("/{id}")
+    public Product getById(@PathVariable long id) {
+        return productService.getById(id);
     }
 }
