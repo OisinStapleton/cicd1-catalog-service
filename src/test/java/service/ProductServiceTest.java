@@ -70,6 +70,7 @@ class ProductServiceTest {
         verify(repository).save(result);
     }
 
+    // comment to create pull request
     @Test
     void rejectsUnknownCategory() {
         CreateProductRequest request = new CreateProductRequest(
