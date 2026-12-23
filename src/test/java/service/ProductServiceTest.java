@@ -14,6 +14,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.http.HttpStatus;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -66,5 +68,22 @@ class ProductServiceTest {
         assertSame(category, result.getCategory());
         verify(categoryRepository).findById(2L);
         verify(repository).save(result);
+    }
+
+    @Test
+    void rejectsUnknownCategory() {
+        CreateProductRequest request = new CreateProductRequest(
+                "KeyBoard", new BigDecimal("79.99"), 999999L);
+
+        when(categoryRepository.findById(999999L))
+                .thenReturn(Optional.empty());
+
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> productService.createProduct(request));
+        assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
+
+        verify(categoryRepository).findById(999999L);
+        verify(repository, never()).save(any(Product.class));
     }
 }
