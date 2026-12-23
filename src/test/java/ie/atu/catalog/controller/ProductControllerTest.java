@@ -35,4 +35,12 @@ class ProductControllerTest {
                 .andExpect(jsonPath("$[0].name").value("Laptop"));
         verify(productService).getByMinPrice(price);
     }
+
+    @Test
+    void missingPriceReturnsBadRequest() throws Exception {
+        mockMvc.perform(get("/products/min-price"))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(productService);
+    }
 }
