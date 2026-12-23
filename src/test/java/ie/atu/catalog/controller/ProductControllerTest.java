@@ -1,6 +1,7 @@
 package ie.atu.catalog.controller;
 
 import ie.atu.catalog.controller.ProductController;
+import ie.atu.catalog.dto.CreateProductRequest;
 import ie.atu.catalog.model.Category;
 import ie.atu.catalog.model.Product;
 import ie.atu.catalog.service.ProductService;
@@ -11,9 +12,12 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import java.math.BigDecimal;
 import java.util.List;
+import org.springframework.http.MediaType;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+
 
 @WebMvcTest(ProductController.class)
 class ProductControllerTest {
@@ -54,7 +58,7 @@ class ProductControllerTest {
         laptop.setCategory(category);
 
         when(productService.getByCategoryName("Computers"))
-        .thenReturn(List.of(laptop));
+                .thenReturn(List.of(laptop));
 
         mockMvc.perform(get("/products/by-category").param("name", "Computers"))
                 .andExpect(status().isOk())
@@ -62,5 +66,28 @@ class ProductControllerTest {
                 .andExpect(jsonPath("$[0].category.name").value("Computers"));
 
         verify(productService).getByCategoryName("Computers");
+    }
+
+    @Test
+    void createsProductReturnsCreated() throws Exception {
+        CreateProductRequest request = new CreateProductRequest("Keyboard", new BigDecimal("79.99"), 2L);
+
+        Product keyboard = new Product();
+        keyboard.setName("Keyboard");
+        keyboard.setPrice(new BigDecimal("79.99"));
+        keyboard.setCategory(new Category(2L, "Accessories"));
+
+        when(productService.createProduct(request)).thenReturn(keyboard);
+
+        mockMvc.perform(post("/products")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                            {"name":"Keyboard", "price":79.99, "categoryId":2}
+                            """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.name").value("Keyboard"))
+                .andExpect(jsonPath("$.category.name").value("Accessories"));
+
+        verify(productService).createProduct(request);
     }
 }
